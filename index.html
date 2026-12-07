@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Globalisasi - Media Pembelajaran Interaktif IPS IX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --secondary: #7c3aed;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+    /* Animasi */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(79,70,229,0.4); } 50% { box-shadow: 0 0 0 12px rgba(79,70,229,0); } }
+
+    .screen { display: none; animation: fadeIn 0.4s ease-out; padding: 20px; max-width: 1000px; margin: 0 auto; }
+    .screen.active { display: block; }
+
+    /* Header Bar */
+    .top-bar {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.2);
+    }
+    .top-bar h1 { font-size: 1.05rem; font-weight: 700; }
+    .user-badge { background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 500; }
+
+    /* Tombol */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600;
+      font-size: 0.95rem; cursor: pointer; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; box-shadow: 0 4px 14px rgba(79,70,229,0.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79,70,229,0.4); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-sm { padding: 8px 14px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Card */
+    .card {
+      background: var(--card); border-radius: 16px; padding: 24px;
+      box-shadow: 0 4px 20px rgba(15,23,42,0.06); margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+    }
+    .card-title { font-size: 1.25rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px; }
+
+    /* Halaman Pembuka */
+    .hero-box {
+      text-align: center; padding: 40px 20px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border-radius: 24px; border: 2px solid #c7d2fe; margin-top: 20px;
+    }
+    .hero-svg { width: 180px; height: 180px; margin: 0 auto 20px; animation: float 4s ease-in-out infinite; }
+    .hero-badge {
+      display: inline-block; background: var(--primary); color: white;
+      padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 14px;
+    }
+    .hero-title { font-size: 1.9rem; font-weight: 800; color: var(--primary-dark); line-height: 1.3; margin-bottom: 12px; }
+
+    /* Grid Menu Utama */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; margin-top: 16px; }
+    .menu-item {
+      background: white; border: 2px solid #e2e8f0; border-radius: 16px; padding: 20px 14px;
+      text-align: center; cursor: pointer; transition: all 0.25s;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .menu-item:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: 0 10px 25px rgba(79,70,229,0.12); }
+    .menu-icon { font-size: 2.2rem; }
+    .menu-label { font-weight: 600; font-size: 0.92rem; color: var(--text); }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; text-align: left; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-control {
+      width: 100%; padding: 12px 14px; border: 2px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.95rem; transition: border-color 0.2s;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+
+    /* Tabs Materi */
+    .tab-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: white; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Tabel Dampak */
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { padding: 12px; border: 1px solid #e2e8f0; text-align: left; font-size: 0.9rem; }
+    th { background: #eef2ff; color: var(--primary-dark); }
+
+    /* Drag & Drop / Klasifikasi */
+    .chip-pool { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .chip {
+      background: #e0e7ff; color: var(--primary-dark); padding: 10px 14px;
+      border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      border: 2px solid #c7d2fe; transition: 0.2s;
+    }
+    .chip.selected { background: var(--primary); color: white; border-color: var(--primary-dark); }
+    .drop-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .drop-zone {
+      min-height: 120px; border: 2px dashed #94a3b8; border-radius: 12px; padding: 14px;
+      background: #f8fafc; cursor: pointer;
+    }
+    .drop-zone h4 { font-size: 0.95rem; margin-bottom: 8px; text-align: center; }
+
+    /* Quiz / Evaluasi */
+    .option-btn {
+      display: block; width: 100%; text-align: left; padding: 12px 16px; margin-bottom: 10px;
+      border: 2px solid #e2e8f0; border-radius: 10px; background: white; cursor: pointer;
+      font-size: 0.92rem; transition: 0.2s;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #eef2ff; }
+    .option-btn.selected { border-color: var(--primary); background: #e0e7ff; font-weight: 600; }
+
+    /* Toast Notifikasi */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background: #1e293b; color: white;
+      padding: 14px 20px; border-radius: 12px; font-size: 0.9rem; font-weight: 500;
+      display: none; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: 1.45rem; }
+      .drop-zones { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="topBar" style="display:none;">
+    <h1>🌐 IPS Kelas IX: Globalisasi</h1>
+    <div class="user-badge" id="userBadge">Siswa</div>
+  </div>
+
+  <!-- 1. HALAMAN PEMBUKA -->
+  <div class="screen active" id="screen-welcome">
+    <div class="hero-box">
+      <div class="hero-svg">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="75" fill="#4f46e5" opacity="0.12"/>
+          <circle cx="100" cy="100" r="55" fill="#4f46e5" opacity="0.9"/>
+          <ellipse cx="100" cy="100" rx="55" ry="22" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+          <ellipse cx="100" cy="100" rx="22" ry="55" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+          <line x1="45" y1="100" x2="155" y2="100" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="40" cy="55" r="10" fill="#06b6d4"/>
+          <circle cx="160" cy="60" r="10" fill="#f59e0b"/>
+          <circle cx="150" cy="150" r="10" fill="#10b981"/>
+          <line x1="48" y1="62" x2="80" y2="85" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="4"/>
+          <line x1="152" y1="66" x2="125" y2="85" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4"/>
+          <line x1="142" y1="142" x2="120" y2="120" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4"/>
+        </svg>
+      </div>
+      <div class="hero-badge">IPS SMP KELAS IX • KURIKULUM MERDEKA</div>
+      <h1 class="hero-title">GLOBALISASI:<br>PENGARUH, DAMPAK, DAN SIKAP BIJAK MENGHADAPINYA</h1>
+      <p style="color:var(--muted); max-width:600px; margin:0 auto 24px;">
+        Media pembelajaran interaktif untuk memahami fenomena dunia tanpa batas, menganalisis dampaknya, dan melatih sikap bijak di era digital.
+      </p>
+      <button class="btn btn-primary" style="animation: pulseGlow 2s infinite;" onclick="showScreen('screen-identity')">
+        🚀 MULAI BELAJAR
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. HALAMAN IDENTITAS -->
+  <div class="screen" id="screen-identity">
+    <div class="card" style="max-width:500px; margin:30px auto;">
+      <h2 class="card-title">📝 Identitas Peserta Didik</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:18px;">
+        Lengkapi data diri Anda sebelum memulai aktivitas pembelajaran. Data akan tersimpan otomatis untuk rekap nilai.
+      </p>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="inpNama" class="form-control" placeholder="Contoh: Budi Santoso">
+      </div>
+      <div class="form-group">
+        <label>Kelas</label>
+        <input type="text" id="inpKelas" class="form-control" placeholder="Contoh: IX-A">
+      </div>
+      <div class="form-group">
+        <label>Nomor Absen</label>
+        <input type="number" id="inpAbsen" class="form-control" placeholder="Contoh: 12">
+      </div>
+      <button class="btn btn-primary btn-block" id="btnSimpanIdentitas" onclick="submitIdentitas()">
+        MULAI SEKARANG →
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. HALAMAN MENU UTAMA -->
+  <div class="screen" id="screen-menu">
+    <div class="card">
+      <h2 class="card-title">🏠 Menu Utama Pembelajaran</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Pilih menu di bawah ini untuk menjelajahi materi, studi kasus, permainan, hingga evaluasi.</p>
+      <div class="menu-grid">
+        <div class="menu-item" onclick="showScreen('screen-petunjuk')"><div class="menu-icon">📖</div><div class="menu-label">Petunjuk Penggunaan</div></div>
+        <div class="menu-item" onclick="showScreen('screen-tujuan')"><div class="menu-icon">🎯</div><div class="menu-label">Tujuan Pembelajaran</div></div>
+        <div class="menu-item" onclick="showScreen('screen-materi')"><div class="menu-icon">📚</div><div class="menu-label">Materi Pembelajaran</div></div>
+        <div class="menu-item" onclick="showScreen('screen-video')"><div class="menu-icon">🎬</div><div class="menu-label">Video Pembelajaran</div></div>
+        <div class="menu-item" onclick="showScreen('screen-eksplorasi')"><div class="menu-icon">🔍</div><div class="menu-label">Eksplorasi Globalisasi</div></div>
+        <div class="menu-item" onclick="showScreen('screen-kasus')"><div class="menu-icon">🧩</div><div class="menu-label">Studi Kasus HOTS</div></div>
+        <div class="menu-item" onclick="showScreen('screen-game')"><div class="menu-icon">🎮</div><div class="menu-label">Permainan Edukatif</div></div>
+        <div class="menu-item" onclick="startEvaluasi()"><div class="menu-icon">📝</div><div class="menu-label">Evaluasi Pembelajaran</div></div>
+        <div class="menu-item" onclick="showScreen('screen-refleksi')"><div class="menu-icon">💭</div><div class="menu-label">Refleksi</div></div>
+        <div class="menu-item" onclick="renderHasilBelajar()"><div class="menu-icon">🏆</div><div class="menu-label">Hasil Belajar</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PETUNJUK PENGGUNAAN -->
+  <div class="screen" id="screen-petunjuk">
+    <div class="card">
+      <h2 class="card-title">📖 Petunjuk Penggunaan</h2>
+      <ol style="padding-left:20px; line-height:1.9;">
+        <li>Pastikan Anda telah mengisi <strong>Identitas Peserta Didik</strong> dengan benar.</li>
+        <li>Pelajari <strong>Tujuan Pembelajaran</strong> dan <strong>Materi Pembelajaran</strong> secara berurutan dari bagian A hingga E.</li>
+        <li>Tonton <strong>Video Pembelajaran</strong> untuk memperkuat pemahaman visual.</li>
+        <li>Kerjakan aktivitas pada menu <strong>Eksplorasi Globalisasi</strong> dan <strong>Studi Kasus</strong>.</li>
+        <li>Uji ketangkasan berpikir melalui <strong>Permainan Edukatif</strong>.</li>
+        <li>Selesaikan <strong>Evaluasi Pembelajaran</strong> (15 Pilihan Ganda & 5 Uraian) dan isi <strong>Refleksi</strong>.</li>
+        <li>Lihat rekap nilai dan buat laporan Google Docs pada menu <strong>Hasil Belajar</strong>.</li>
+      </ol>
+      <br><button class="btn btn-secondary" onclick="showScreen('screen-menu')">← Kembali ke Menu</button>
+    </div>
+  </div>
+
+  <!-- TUJUAN PEMBELAJARAN -->
+  <div class="screen" id="screen-tujuan">
+    <div class="card">
+      <h2 class="card-title">🎯 Capaian & Tujuan Pembelajaran</h2>
+      <div style="background:#eef2ff; padding:14px; border-radius:12px; margin-bottom:16px;">
+        <strong>Capaian Pembelajaran:</strong> Peserta didik mampu menganalisis dampak positif dan negatif globalisasi serta merumuskan sikap bijak dalam menghadapinya.
+      </div>
+      <p><strong>Setelah menggunakan media ini, peserta didik mampu:</strong></p>
+      <ol style="padding-left:20px; margin-top:8px; line-height:1.8;">
+        <li>Menjelaskan pengertian dan karakteristik globalisasi.</li>
+        <li>Mengidentifikasi faktor pendorong terjadinya globalisasi.</li>
+        <li>Menganalisis pengaruh globalisasi dalam bidang ekonomi, sosial budaya, pendidikan, komunikasi, dan teknologi.</li>
+        <li>Membedakan dampak positif dan negatif globalisasi dalam kehidupan sehari-hari.</li>
+        <li>Menganalisis permasalahan yang muncul akibat globalisasi melalui studi kasus.</li>
+        <li>Merumuskan sikap bijak dalam menghadapi pengaruh globalisasi.</li>
+      </ol>
+      <br><button class="btn btn-secondary" onclick="showScreen('screen-menu')">← Kembali ke Menu</button>
+    </div>
+  </div>
+
+  <!-- 4. MATERI PEMBELAJARAN INTERAKTIF -->
+  <div class="screen" id="screen-materi">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 class="card-title" style="margin:0;">📚 Materi Pembelajaran</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+      </div>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="openMateriTab(0, this)">A. Pengertian</button>
+        <button class="tab-btn" onclick="openMateriTab(1, this)">B. Faktor Pendorong</button>
+        <button class="tab-btn" onclick="openMateriTab(2, this)">C. Pengaruh Bidang</button>
+        <button class="tab-btn" onclick="openMateriTab(3, this)">D. Dampak (+/-)</button>
+        <button class="tab-btn" onclick="openMateriTab(4, this)">E. Sikap Bijak</button>
+      </div>
+      <div id="materiContent"></div>
+    </div>
+  </div>
+
+  <!-- VIDEO PEMBELAJARAN -->
+  <div class="screen" id="screen-video">
+    <div class="card">
+      <h2 class="card-title">🎬 Video Pembelajaran Globalisasi</h2>
+      <p style="color:var(--muted); margin-bottom:14px;">Simak video pembelajaran berikut untuk memahami proses globalisasi di sekitar kita.</p>
+      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:14px; background:#000;">
+        <iframe style="position:absolute; top:0; left:0; width:100%; height:100%;" 
+          src="https://www.youtube.com/embed/JJ0nFD19eT8" title="Video Globalisasi" frameborder="0" allowfullscreen></iframe>
+      </div>
+      <br><button class="btn btn-secondary" onclick="showScreen('screen-menu')">← Kembali ke Menu</button>
+    </div>
+  </div>
+
+  <!-- 5. EKSPLORASI GLOBALISASI -->
+  <div class="screen" id="screen-eksplorasi">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">🔍 Eksplorasi Globalisasi</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+      </div>
+      <p>Klik salah satu fenomena di bawah, lalu klik kotak <strong>Dampak Positif</strong> atau <strong>Dampak Negatif</strong> untuk mengelompokkannya!</p>
+      <div class="chip-pool" id="eksplorasiPool"></div>
+      <div class="drop-zones">
+        <div class="drop-zone" style="border-color:var(--success); background:#ecfdf5;" onclick="assignEksplorasi('Positif')">
+          <h4 style="color:var(--success);">✅ Dampak Positif</h4>
+          <div id="zonePositif"></div>
+        </div>
+        <div class="drop-zone" style="border-color:var(--danger); background:#fef2f2;" onclick="assignEksplorasi('Negatif')">
+          <h4 style="color:var(--danger);">⚠️ Dampak Negatif</h4>
+          <div id="zoneNegatif"></div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label>Tuliskan alasan singkat dari hasil pengelompokanmu:</label>
+        <textarea id="eksplorasiAlasan" class="form-control" rows="2" placeholder="Contoh: Teknologi memudahkan belajar, tetapi jika berlebihan membuat malas bergerak..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="simpanEksplorasi()">💾 Simpan Hasil Eksplorasi</button>
+    </div>
+  </div>
+
+  <!-- 6. STUDI KASUS HOTS -->
+  <div class="screen" id="screen-kasus">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">🧩 Studi Kasus Kontekstual (HOTS)</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+      </div>
+      <div id="kasusContainer"></div>
+    </div>
+  </div>
+
+  <!-- 7. PERMAINAN EDUKATIF -->
+  <div class="screen" id="screen-game">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">🎮 Permainan Edukatif</h2>
+        <div>
+          <span style="font-weight:700; color:var(--primary); margin-right:10px;">Skor: <span id="gameScoreDisplay">0</span></span>
+          <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+        </div>
+      </div>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="loadGame('klasifikasi', this)">A. Klasifikasi Dampak</button>
+        <button class="tab-btn" onclick="loadGame('benarsalah', this)">B. Benar atau Salah</button>
+        <button class="tab-btn" onclick="loadGame('sikap', this)">C. Tantangan Sikap Bijak</button>
+      </div>
+      <div id="gameArea"></div>
+    </div>
+  </div>
+
+  <!-- 8. EVALUASI PEMBELAJARAN -->
+  <div class="screen" id="screen-evaluasi">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">📝 Evaluasi Pembelajaran</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+      </div>
+      <div id="evaluasiArea"></div>
+    </div>
+  </div>
+
+  <!-- 9. REFLEKSI -->
+  <div class="screen" id="screen-refleksi">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">💭 Refleksi Pembelajaran</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+      </div>
+      <div class="form-group">
+        <label>1. Apa pengetahuan baru yang kamu dapatkan tentang globalisasi?</label>
+        <textarea id="ref1" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>2. Dampak negatif globalisasi apa yang paling sering kamu temui?</label>
+        <textarea id="ref2" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>3. Bagaimana cara kamu menyikapi budaya asing?</label>
+        <textarea id="ref3" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>4. Apa tindakan nyata yang akan kamu lakukan agar menjadi pengguna teknologi yang bijak?</label>
+        <textarea id="ref4" class="form-control" rows="2"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="submitRefleksi()">💾 Simpan Refleksi</button>
+    </div>
+  </div>
+
+  <!-- 10. HASIL BELAJAR & GENERATE DOCS -->
+  <div class="screen" id="screen-hasil">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">🏆 Rekap Hasil Belajar</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu')">← Menu</button>
+      </div>
+      <div id="hasilContent"></div>
+      <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnGenDocs" onclick="generateDocs()">📄 GENERATE LAPORAN (Google Docs)</button>
+      </div>
+      <div id="docsLinkArea" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ================= STATE GLOBAL =================
+    const state = {
+      nama: '', kelas: '', absen: '',
+      gameScore: 0,
+      eksplorasiSelesai: false,
+      evalPGScore: 0, evalBenar: 0, evalSalah: 0, evalKategori: 'Belum Mengerjakan',
+      uraianAnswers: ['', '', '', '', ''],
+      refleksi: { r1: '', r2: '', r3: '', r4: '' }
+    };
+
+    // Audio sederhana (Web Audio API)
+    function playTone(isCorrect) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = isCorrect ? 660 : 220;
+        osc.type = isCorrect ? 'sine' : 'sawtooth';
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        osc.start(); osc.stop(ctx.currentTime + 0.18);
+      } catch(e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+      if (id === 'screen-materi') openMateriTab(0, document.querySelector('#screen-materi .tab-btn'));
+      if (id === 'screen-eksplorasi') initEksplorasi();
+      if (id === 'screen-kasus') renderKasus();
+      if (id === 'screen-game') loadGame('klasifikasi', document.querySelector('#screen-game .tab-btn'));
+    }
+
+    // ================= 2. IDENTITAS =================
+    function submitIdentitas() {
+      const nama = document.getElementById('inpNama').value.trim();
+      const kelas = document.getElementById('inpKelas').value.trim();
+      const absen = document.getElementById('inpAbsen').value.trim();
+      if (!nama || !kelas || !absen) { showToast('⚠️ Mohon lengkapi Nama, Kelas, dan No. Absen!'); return; }
+
+      state.nama = nama; state.kelas = kelas; state.absen = absen;
+      document.getElementById('userBadge').textContent = `${nama} (${kelas})`;
+      document.getElementById('topBar').style.display = 'flex';
+      showScreen('screen-menu');
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => {
+          showToast(res.success ? '✅ ' + res.message : '⚠️ ' + res.message);
+        }).simpanIdentitas({ nama, kelas, absen });
+      } else {
+        showToast('✅ Identitas disimpan (Mode Lokal)');
+      }
+    }
+
+    // ================= 4. MATERI PEMBELAJARAN =================
+    const materiData = [
+      {
+        title: 'A. Pengertian & Karakteristik Globalisasi',
+        body: `
+          <p><strong>Globalisasi</strong> berasal dari kata <em>globe</em> (bola dunia). Artinya, proses mendunianya suatu hal sehingga batas antarnegara menjadi semakin tipis dan saling terhubung.</p>
+          <p style="margin-top:10px;"><strong>Ciri-ciri Globalisasi:</strong></p>
+          <ul style="padding-left:20px; margin:8px 0;">
+            <li>Perubahan konsep ruang dan waktu (komunikasi jarak jauh terjadi secara instan).</li>
+            <li>Pasar dan produksi ekonomi antarnegara saling bergantung.</li>
+            <li>Peningkatan interaksi kultural melalui media massa, film, musik, dan internet.</li>
+          </ul>
+          <div style="background:#fef3c7; padding:12px; border-radius:10px; margin-top:12px;">
+            <strong>💡 Contoh Nyata:</strong> Kamu bisa menonton konser idola dari Korea Selatan secara langsung melalui HP, atau membeli sepatu buatan luar negeri lewat aplikasi belanja online.
+          </div>
+          <div style="background:#e0e7ff; padding:12px; border-radius:10px; margin-top:12px;">
+            <strong>❓ Pertanyaan Pemantik:</strong> Aplikasi apa di HP-mu yang paling sering menghubungkanmu dengan informasi dari luar negeri?
+          </div>`
+      },
+      {
+        title: 'B. Faktor Pendorong Globalisasi',
+        body: `
+          <ul style="padding-left:20px; line-height:1.9;">
+            <li><strong>Perkembangan Teknologi Komunikasi:</strong> Munculnya internet, smartphone, dan satelit mempercepat arus informasi.</li>
+            <li><strong>Perkembangan Transportasi:</strong> Pesawat terbang dan kapal kargo modern mempermudah mobilitas manusia dan barang antarbenua.</li>
+            <li><strong>Perdagangan Internasional:</strong> Ekspor-impor membuat produk berbagai negara beredar di pasar lokal.</li>
+            <li><strong>Kerja Sama Antarnegara:</strong> Organisasi seperti ASEAN, WTO, dan PBB membuka peluang kolaborasi global.</li>
+            <li><strong>Perkembangan Ilmu Pengetahuan:</strong> Riset dan inovasi teknologi menyebar cepat ke seluruh dunia.</li>
+          </ul>`
+      },
+      {
+        title: 'C. Pengaruh Globalisasi dalam Berbagai Bidang',
+        body: `
+          <table>
+            <tr><th>Bidang</th><th>Bentuk Pengaruh Globalisasi</th></tr>
+            <tr><td><strong>Ekonomi</strong></td><td>Munculnya e-commerce, pasar bebas, dan transaksi pembayaran digital lintas negara.</td></tr>
+            <tr><td><strong>Sosial Budaya</strong></td><td>Masuknya tren musik, film, kuliner, dan gaya berpakaian dari luar negeri.</td></tr>
+            <tr><td><strong>Pendidikan</strong></td><td>Akses kelas daring internasional, e-book gratis, dan pertukaran pelajar.</td></tr>
+            <tr><td><strong>Komunikasi</strong></td><td>Video call, media sosial, dan pesan instan tanpa terhalang jarak geografis.</td></tr>
+            <tr><td><strong>Teknologi</strong></td><td>Penggunaan kecerdasan buatan (AI), komputasi awan, dan robotika di industri.</td></tr>
+          </table>`
+      },
+      {
+        title: 'D. Dampak Positif dan Negatif Globalisasi',
+        body: `
+          <table>
+            <tr><th style="background:#d1fae5; color:#065f46;">✅ Dampak Positif</th><th style="background:#fee2e2; color:#991b1b;">⚠️ Dampak Negatif</th></tr>
+            <tr><td>Memudahkan akses informasi</td><td>Lunturnya budaya lokal</td></tr>
+            <tr><td>Memperluas peluang perdagangan</td><td>Perilaku konsumtif (belanja berlebihan)</td></tr>
+            <tr><td>Memudahkan komunikasi antarnegara</td><td>Penyebaran informasi palsu (hoaks)</td></tr>
+            <tr><td>Meningkatkan kualitas pendidikan</td><td>Ketergantungan terhadap teknologi</td></tr>
+            <tr><td>Mempercepat perkembangan teknologi</td><td>Persaingan ekonomi semakin ketat</td></tr>
+          </table>`
+      },
+      {
+        title: 'E. Sikap Bijak Menghadapi Globalisasi',
+        body: `
+          <ul style="padding-left:20px; line-height:1.9;">
+            <li><strong>Selektif menerima budaya asing:</strong> Ambil nilai positifnya (disiplin, kerja keras), tolak yang bertentangan dengan norma.</li>
+            <li><strong>Mencintai dan melestarikan budaya lokal:</strong> Bangga memakai batik, mempelajari tarian daerah, dan berbahasa daerah.</li>
+            <li><strong>Menggunakan teknologi secara bertanggung jawab:</strong> Batasi waktu layar dan gunakan internet untuk belajar.</li>
+            <li><strong>Memeriksa kebenaran informasi:</strong> Selalu cek fakta sebelum membagikan berita (anti-hoaks).</li>
+            <li><strong>Mengembangkan kreativitas & inovasi:</strong> Ciptakan karya atau konten positif.</li>
+            <li><strong>Mengutamakan produk dalam negeri:</strong> Dukung UMKM lokal yang berkualitas.</li>
+          </ul>`
+      }
+    ];
+
+    function openMateriTab(idx, btn) {
+      document.querySelectorAll('#screen-materi .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const m = materiData[idx];
+      document.getElementById('materiContent').innerHTML = `<h3 style="color:var(--primary); margin-bottom:10px;">${m.title}</h3>` + m.body;
+    }
+
+    // ================= 5. EKSPLORASI GLOBALISASI =================
+    const eksplorasiItems = [
+      { id: 1, text: 'Akses jurnal dan materi belajar gratis dari luar negeri' },
+      { id: 2, text: 'Remaja lebih hafal tarian asing daripada tarian daerah' },
+      { id: 3, text: 'UMKM lokal bisa menjual kerajinan ke pasar Eropa' },
+      { id: 4, text: 'Penyebaran berita bohong (hoaks) viral di media sosial' }
+    ];
+    let selectedChip = null;
+
+    function initEksplorasi() {
+      const pool = document.getElementById('eksplorasiPool');
+      if (pool.children.length > 0 || document.getElementById('zonePositif').children.length > 0) return;
+      eksplorasiItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'chip'; div.textContent = item.text; div.dataset.id = item.id;
+        div.onclick = () => {
+          document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+          div.classList.add('selected'); selectedChip = div;
+        };
+        pool.appendChild(div);
+      });
+    }
+
+    function assignEksplorasi(zone) {
+      if (!selectedChip) { showToast('Klik salah satu pernyataan terlebih dahulu!'); return; }
+      selectedChip.classList.remove('selected');
+      document.getElementById('zone' + zone).appendChild(selectedChip);
+      selectedChip = null;
+    }
+
+    function simpanEksplorasi() {
+      const alasan = document.getElementById('eksplorasiAlasan').value.trim();
+      if (!alasan) { showToast('⚠️ Tuliskan alasanmu terlebih dahulu!'); return; }
+      state.eksplorasiSelesai = true;
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => showToast('✅ ' + res.message))
+          .simpanAktivitas({ nama: state.nama, kelas: state.kelas, absen: state.absen, jenis: 'Eksplorasi', skor: 100, detail: alasan });
+      } else {
+        showToast('✅ Hasil eksplorasi tersimpan!');
+      }
+    }
+
+    // ================= 6. STUDI KASUS HOTS =================
+    const kasusList = [
+      { title: 'Kasus 1: Media Sosial & Hoaks', desc: 'Beredar pesan berantai di grup WhatsApp tentang pembagian kuota gratis dengan syarat mengklik tautan mencurigakan.', q: 'Mengapa hoaks mudah menyebar di era globalisasi, dan langkah apa yang harus kamu lakukan sebelum membagikan informasi?' },
+      { title: 'Kasus 2: Budaya Asing (Musik & Fashion)', desc: 'Banyak pelajar meniru gaya berpakaian dan bahasa gaul dari film asing hingga melupakan sopan santun lokal.', q: 'Bagaimana cara menyikapi tren budaya asing tanpa kehilangan jati diri bangsa?' },
+      { title: 'Kasus 3: Belanja Online & Konsumtif', desc: 'Diskon besar-besaran di e-commerce membuat siswa sering membeli barang yang tidak dibutuhkan hanya karena FOMO.', q: 'Analisis dampak perilaku konsumtif bagi keuangan pribadi dan bagaimana cara mengendalikannya!' },
+      { title: 'Kasus 4: Penggunaan AI dalam Pendidikan', desc: 'Beberapa siswa menyalin langsung jawaban tugas dari AI tanpa membaca dan memahaminya.', q: 'Evaluasi dampak positif dan negatif penggunaan AI bagi pelajar SMP, serta rumuskan aturan bijak menggunakannya!' },
+      { title: 'Kasus 5: Persaingan Produk Lokal vs Impor', desc: 'Produk sepatu impor membanjiri pasar dengan harga murah sehingga pengrajin sepatu lokal kesulitan bersaing.', q: 'Sebagai generasi muda, langkah nyata apa yang bisa kamu lakukan untuk mendukung produk dalam negeri?' }
+    ];
+
+    function renderKasus() {
+      const c = document.getElementById('kasusContainer');
+      c.innerHTML = kasusList.map((k, i) => `
+        <div style="border:1px solid #cbd5e1; border-radius:12px; padding:16px; margin-bottom:14px; background:#f8fafc;">
+          <h4 style="color:var(--primary-dark);">${k.title}</h4>
+          <p style="font-size:0.9rem; margin:6px 0;">${k.desc}</p>
+          <p style="font-size:0.88rem; font-weight:600; color:var(--secondary);">Pertanyaan HOTS: ${k.q}</p>
+          <textarea class="form-control" rows="2" placeholder="Tuliskan analisis dan solusimu di sini..." style="margin-top:8px;"></textarea>
+        </div>`).join('') + `<button class="btn btn-primary" onclick="showToast('✅ Analisis studi kasus berhasil dicatat!')">Simpan Analisis</button>`;
+    }
+
+    // ================= 7. PERMAINAN EDUKATIF =================
+    const gameData = {
+      klasifikasi: [
+        { q: 'Peluang kerja jarak jauh (remote working) untuk perusahaan luar negeri.', a: 'Positif' },
+        { q: 'Kecanduan game online hingga lupa waktu belajar.', a: 'Negatif' },
+        { q: 'Pertukaran pelajar antarnegara semakin mudah.', a: 'Positif' }
+      ],
+      benarsalah: [
+        { q: 'Globalisasi hanya berdampak pada bidang ekonomi saja.', a: 'Salah' },
+        { q: 'Memilih produk lokal berkualitas merupakan sikap bijak menghadapi globalisasi.', a: 'Benar' },
+        { q: 'Semua budaya asing harus ditolak mentah-mentah tanpa kecuali.', a: 'Salah' }
+      ],
+      sikap: [
+        { q: 'Temanmu membagikan berita yang belum jelas kebenarannya. Sikapmu?', opts: ['Langsung sebarkan', 'Cek fakta terlebih dahulu', 'Ikut berkomentar marah'], a: 1 },
+        { q: 'Saat tren fashion luar negeri masuk, sikap paling bijak adalah...', opts: ['Meniru semua tanpa filter', 'Menyesuaikan dengan norma dan budaya lokal', 'Mengejek budaya sendiri'], a: 1 }
+      ]
+    };
+
+    function loadGame(type, btn) {
+      document.querySelectorAll('#screen-game .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const area = document.getElementById('gameArea');
+      if (type === 'klasifikasi') {
+        area.innerHTML = gameData.klasifikasi.map((item, idx) => `
+          <div class="card" style="padding:14px; margin-bottom:10px;">
+            <p style="font-weight:600; margin-bottom:8px;">${idx+1}. ${item.q}</p>
+            <button class="btn btn-success btn-sm" onclick="checkGame(this, 'Positif', '${item.a}')">Positif</button>
+            <button class="btn btn-danger btn-sm" onclick="checkGame(this, 'Negatif', '${item.a}')">Negatif</button>
+          </div>`).join('');
+      } else if (type === 'benarsalah') {
+        area.innerHTML = gameData.benarsalah.map((item, idx) => `
+          <div class="card" style="padding:14px; margin-bottom:10px;">
+            <p style="font-weight:600; margin-bottom:8px;">${idx+1}. ${item.q}</p>
+            <button class="btn btn-primary btn-sm" onclick="checkGame(this, 'Benar', '${item.a}')">Benar</button>
+            <button class="btn btn-secondary btn-sm" onclick="checkGame(this, 'Salah', '${item.a}')">Salah</button>
+          </div>`).join('');
+      } else {
+        area.innerHTML = gameData.sikap.map((item, idx) => `
+          <div class="card" style="padding:14px; margin-bottom:10px;">
+            <p style="font-weight:600; margin-bottom:8px;">${idx+1}. ${item.q}</p>
+            ${item.opts.map((o, oi) => `<button class="option-btn" onclick="checkGame(this, ${oi}, ${item.a})">${o}</button>`).join('')}
+          </div>`).join('');
+      }
+    }
+
+    function checkGame(btn, ans, correct) {
+      if (btn.parentElement.dataset.done) return;
+      btn.parentElement.dataset.done = 'true';
+      if (ans == correct) {
+        state.gameScore += 10;
+        document.getElementById('gameScoreDisplay').textContent = state.gameScore;
+        playTone(true);
+        showToast('🎉 Tepat sekali! +10 poin');
+        btn.style.outline = '3px solid #10b981';
+      } else {
+        playTone(false);
+        showToast('❌ Kurang tepat, coba perhatikan lagi!');
+        btn.style.outline = '3px solid #ef4444';
+      }
+    }
+
+    // ================= 8. EVALUASI (15 PG + 5 URAIAN) =================
+    const bankPG = [
+      { q: 'Proses mendunianya suatu hal sehingga batas antarnegara menjadi semakin tipis disebut...', opts: ['Modernisasi', 'Globalisasi', 'Westernisasi', 'Urbanisasi'], a: 1 },
+      { q: 'Faktor utama yang mempercepat arus informasi lintas negara dalam globalisasi adalah...', opts: ['Teknologi komunikasi & internet', 'Pertambahan penduduk', 'Perubahan iklim', 'Tradisi lokal'], a: 0 },
+      { q: 'Contoh pengaruh globalisasi di bidang ekonomi adalah...', opts: ['Gotong royong warga', 'Transaksi belanja lintas negara melalui e-commerce', 'Upacara adat daerah', 'Belajar kelompok di kelas'], a: 1 },
+      { q: 'Dampak positif globalisasi di bidang pendidikan bagi siswa SMP adalah...', opts: ['Meningkatnya perilaku konsumtif', 'Mudahnya akses sumber belajar digital dan kelas daring', 'Lunturnya bahasa daerah', 'Ketergantungan game online'], a: 1 },
+      { q: 'Berikut ini yang termasuk dampak negatif globalisasi adalah...', opts: ['Peluang ekspor UMKM meningkat', 'Komunikasi jarak jauh lebih cepat', 'Maraknya penyebaran berita hoaks', 'Inovasi teknologi berkembang pesat'], a: 2 },
+      { q: 'Sikap yang tepat ketika menerima informasi viral di media sosial adalah...', opts: ['Langsung membagikan ke grup', 'Memeriksa kebenaran dan sumber berita terlebih dahulu', 'Mempercayai semua komentar', 'Menghapus aplikasi'], a: 1 },
+      { q: 'Perilaku membeli barang secara berlebihan karena tergiur tren media sosial disebut...', opts: ['Produktivitas', 'Konsumtif', 'Efisiensi', 'Investasi'], a: 1 },
+      { q: 'Cara terbaik melestarikan budaya lokal di tengah arus budaya asing adalah...', opts: ['Melarang semua musik asing', 'Bangga menggunakan produk dan kesenian daerah', 'Meniru budaya luar sepenuhnya', 'Tidak menggunakan internet'], a: 1 },
+      { q: 'Kemudahan memesan makanan atau barang dari luar kota menggunakan aplikasi merupakan dampak globalisasi bidang...', opts: ['Politik', 'Ekonomi & Teknologi', 'Pertahanan', 'Hukum'], a: 1 },
+      { q: 'Menggunakan kecerdasan buatan (AI) untuk membantu memahami konsep sulit tanpa menyalin mentah-mentah menunjukkan sikap...', opts: ['Ketergantungan teknologi', 'Penggunaan teknologi yang bijak dan bertanggung jawab', 'Penolakan terhadap teknologi', 'Perilaku konsumtif'], a: 1 },
+      { q: 'Salah satu ciri globalisasi menurut aspek ruang dan waktu adalah...', opts: ['Perjalanan antarbenua memakan waktu bertahun-tahun', 'Komunikasi jarak jauh dapat dilakukan secara real-time', 'Setiap negara menutup diri', 'Perdagangan hanya dilakukan secara barter'], a: 1 },
+      { q: 'Persaingan produk lokal dengan produk impor menuntut pelaku UMKM lokal untuk...', opts: ['Berhenti berproduksi', 'Meningkatkan kualitas dan kreativitas produk', 'Menjual dengan harga sangat mahal', 'Menolak teknologi pemasaran'], a: 1 },
+      { q: 'Organisasi kerja sama antarnegara di kawasan Asia Tenggara yang turut mendorong konektivitas regional adalah...', opts: ['NATO', 'ASEAN', 'OPEC', 'UEFA'], a: 1 },
+      { q: 'Jika kamu melihat teman lebih bangga dengan produk luar negeri daripada karya anak bangsa, sikap bijakmu adalah...', opts: ['Mengajak teman mengenal produk lokal yang berkualitas', 'Ikut mengejek produk lokal', 'Membiarkan saja', 'Memaksa teman'], a: 0 },
+      { q: 'Tujuan utama mempelajari dampak globalisasi bagi pelajar kelas IX adalah...', opts: ['Agar bisa menghafal semua negara', 'Mampu menganalisis dampak dan bersikap bijak menghadapinya', 'Agar selalu mengikuti tren luar negeri', 'Menghindari penggunaan smartphone'], a: 1 }
+    ];
+
+    const soalUraian = [
+      '1. Jelaskan pengertian globalisasi dengan bahasamu sendiri dan berikan 2 contoh nyata di lingkungan sekitarmu!',
+      '2. Mengapa perkembangan teknologi komunikasi dan transportasi menjadi faktor pendorong utama globalisasi?',
+      '3. Analisislah 2 dampak positif dan 2 dampak negatif globalisasi bagi pelajar SMP!',
+      '4. Bagaimana sikap bijak yang harus kamu lakukan agar tidak mudah terpengaruh berita hoaks di media sosial?',
+      '5. Menurutmu, apa langkah nyata yang bisa dilakukan pelajar untuk mendukung produk dalam negeri di era globalisasi?'
+    ];
+
+    let shuffledPG = [];
+    let pgAnswers = {};
+
+    function startEvaluasi() {
+      showScreen('screen-evaluasi');
+      shuffledPG = [...bankPG].sort(() => Math.random() - 0.5);
+      pgAnswers = {};
+      let html = `<p style="color:var(--muted); margin-bottom:14px;">Jawablah 15 soal Pilihan Ganda dan 5 soal Uraian di bawah ini dengan jujur dan teliti.</p>`;
+      shuffledPG.forEach((item, idx) => {
+        html += `<div class="card" style="padding:16px; margin-bottom:12px;">
+          <p style="font-weight:600; margin-bottom:10px;">${idx+1}. ${item.q}</p>
+          ${item.opts.map((opt, oi) => `
+            <button class="option-btn" onclick="selectPG(${idx}, ${oi}, this)">${String.fromCharCode(65+oi)}. ${opt}</button>
+          `).join('')}
+        </div>`;
+      });
+      html += `<h3 style="margin:20px 0 10px; color:var(--primary-dark);">Bagian B: Soal Uraian</h3>`;
+      soalUraian.forEach((sq, idx) => {
+        html += `<div class="form-group">
+          <label>${sq}</label>
+          <textarea id="uraian_${idx}" class="form-control" rows="3" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>`;
+      });
+      html += `<button class="btn btn-primary btn-block" onclick="submitEvaluasi()">✅ KIRIM JAWABAN EVALUASI</button>`;
+      document.getElementById('evaluasiArea').innerHTML = html;
+    }
+
+    function selectPG(qIdx, optIdx, btn) {
+      pgAnswers[qIdx] = optIdx;
+      btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function submitEvaluasi() {
+      if (Object.keys(pgAnswers).length < shuffledPG.length) {
+        showToast('⚠️ Mohon jawab seluruh 15 soal Pilihan Ganda terlebih dahulu!');
+        return;
+      }
+      let benar = 0;
+      shuffledPG.forEach((item, idx) => { if (pgAnswers[idx] === item.a) benar++; });
+      const salah = shuffledPG.length - benar;
+      const skorPG = Math.round((benar / shuffledPG.length) * 100);
+      let kategori = skorPG >= 85 ? 'Sangat Baik' : skorPG >= 70 ? 'Baik' : skorPG >= 55 ? 'Cukup' : 'Perlu Bimbingan';
+
+      const uraian = soalUraian.map((_, idx) => document.getElementById('uraian_' + idx).value.trim());
+      state.evalPGScore = skorPG; state.evalBenar = benar; state.evalSalah = salah;
+      state.evalKategori = kategori; state.uraianAnswers = uraian;
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => showToast('✅ ' + res.message))
+          .simpanNilai({
+            nama: state.nama, kelas: state.kelas, absen: state.absen,
+            benar, salah, skorPG, kategori, skorGame: state.gameScore, uraian
+          });
+      } else {
+        showToast('✅ Evaluasi selesai dinilai!');
+      }
+      renderHasilBelajar();
+    }
+
+    // ================= 9. REFLEKSI =================
+    function submitRefleksi() {
+      const r1 = document.getElementById('ref1').value.trim();
+      const r2 = document.getElementById('ref2').value.trim();
+      const r3 = document.getElementById('ref3').value.trim();
+      const r4 = document.getElementById('ref4').value.trim();
+      if (!r1 || !r2 || !r3 || !r4) { showToast('⚠️ Mohon isi semua pertanyaan refleksi!'); return; }
+      state.refleksi = { r1, r2, r3, r4 };
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => showToast('✅ ' + res.message))
+          .simpanRefleksi({ nama: state.nama, kelas: state.kelas, absen: state.absen, r1, r2, r3, r4 });
+      } else {
+        showToast('✅ Refleksi berhasil disimpan!');
+      }
+    }
+
+    // ================= 10. HASIL BELAJAR & DOCS =================
+    function renderHasilBelajar() {
+      showScreen('screen-hasil');
+      document.getElementById('hasilContent').innerHTML = `
+        <table>
+          <tr><th>Nama Lengkap</th><td>${state.nama || '-'}</td></tr>
+          <tr><th>Kelas / No. Absen</th><td>${state.kelas || '-'} / ${state.absen || '-'}</td></tr>
+          <tr><th>Skor Permainan Edukatif</th><td>${state.gameScore} poin</td></tr>
+          <tr><th>Nilai Evaluasi (Pilihan Ganda)</th><td><strong>${state.evalPGScore} / 100</strong> (${state.evalBenar} Benar, ${state.evalSalah} Salah)</td></tr>
+          <tr><th>Kategori Pencapaian</th><td><strong>${state.evalKategori}</strong></td></tr>
+        </table>
+        <p style="font-size:0.9rem; color:var(--muted); margin-top:10px;">
+          *Jawaban uraian dan refleksi Anda telah direkam untuk ditinjau oleh guru.
+        </p>`;
+    }
+
+    function generateDocs() {
+      if (!state.nama) { showToast('⚠️ Isi identitas terlebih dahulu!'); return; }
+      const btn = document.getElementById('btnGenDocs');
+      btn.disabled = true; btn.textContent = '⏳ Membuat Google Docs...';
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => {
+          btn.disabled = false; btn.textContent = '📄 GENERATE LAPORAN (Google Docs)';
+          if (res.success) {
+            document.getElementById('docsLinkArea').innerHTML = `
+              <div style="background:#ecfdf5; border:1px solid #10b981; padding:14px; border-radius:12px;">
+                ✅ Laporan berhasil dibuat! <br>
+                <a href="${res.url}" target="_blank" style="font-weight:700; color:#047857;">👉 Buka Dokumen: ${res.title}</a>
+              </div>`;
+          } else {
+            showToast('⚠️ ' + res.message);
+          }
+        }).generateLaporanDocs({
+          nama: state.nama, kelas: state.kelas, absen: state.absen,
+          skorGame: state.gameScore, eksplorasiSelesai: state.eksplorasiSelesai,
+          skorPG: state.evalPGScore, benar: state.evalBenar, salah: state.evalSalah,
+          kategori: state.evalKategori, uraian: state.uraianAnswers, refleksi: state.refleksi
+        });
+      } else {
+        btn.disabled = false; btn.textContent = '📄 GENERATE LAPORAN (Google Docs)';
+        showToast('ℹ️ Fitur Google Docs aktif setelah di-deploy di Google Apps Script.');
+      }
+    }
+  </script>
+</body>
+</html>
